@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SAV.Planner - Hệ thống Chấm điểm & Xếp hạng</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- UPDATED: Be Vietnam Pro only for full Vietnamese support -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+    
+    <script type="importmap">
+    {
+      "imports": {
+        "react/": "https://aistudiocdn.com/react@^19.2.1/",
+        "react": "https://aistudiocdn.com/react@^19.2.1",
+        "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.1/",
+        "lucide-react": "https://aistudiocdn.com/lucide-react@^0.555.0",
+        "@supabase/supabase-js": "https://esm.sh/@supabase/supabase-js@2.45.4?bundle",
+        "xlsx": "https://esm.sh/xlsx@0.18.5"
+      }
+    }
+    </script>
+    <style>
+      :root {
+        --font-body: 'Be Vietnam Pro', sans-serif;
+        --font-tech: 'Be Vietnam Pro', sans-serif; 
+      }
+
+      body {
+        font-family: var(--font-body);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      
+      /* Utility class for Tech Headings */
+      .font-tech {
+        font-family: var(--font-tech);
+      }
+
+      /* Custom Scrollbar for Webkit */
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background-color: rgba(156, 163, 175, 0.5);
+        border-radius: 3px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background-color: rgba(156, 163, 175, 0.8);
+      }
+      
+      /* --- PROCEDURAL ANIMATIONS (NO IMAGES) --- */
+
+      /* 1. Dark Mode: Infinite 3D Grid */
+      .perspective-container {
+        perspective: 1000px;
+        overflow: hidden;
+      }
+      
+      .grid-floor {
+        position: absolute;
+        width: 200%;
+        height: 200%;
+        top: -50%;
+        left: -50%;
+        background-image: 
+          linear-gradient(rgba(59, 130, 246, 0.3) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(59, 130, 246, 0.3) 1px, transparent 1px);
+        background-size: 60px 60px;
+        transform: rotateX(60deg);
+        animation: grid-move 20s linear infinite;
+        mask-image: linear-gradient(to bottom, transparent 0%, black 40%, black 80%, transparent 100%);
+      }
+
+      /* Light Mode: Blueprint Grid */
+      .grid-floor-light {
+        position: absolute;
+        width: 200%;
+        height: 200%;
+        top: -50%;
+        left: -50%;
+        background-image: 
+          linear-gradient(rgba(0, 86, 255, 0.1) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 86, 255, 0.1) 1px, transparent 1px);
+        background-size: 60px 60px;
+        transform: rotateX(60deg);
+        animation: grid-move 25s linear infinite;
+        mask-image: linear-gradient(to bottom, transparent 0%, black 30%, black 80%, transparent 100%);
+      }
+
+      @keyframes grid-move {
+        0% { transform: rotateX(60deg) translateY(0); }
+        100% { transform: rotateX(60deg) translateY(60px); }
+      }
+
+      /* 2. Light Mode: Soft Architectural Mesh */
+      .mesh-bg {
+        background-color: #f8fafc;
+        background-image: 
+          radial-gradient(at 0% 0%, hsla(210, 100%, 96%, 1) 0, transparent 50%), 
+          radial-gradient(at 50% 100%, hsla(220, 100%, 94%, 1) 0, transparent 50%), 
+          radial-gradient(at 100% 0%, hsla(210, 100%, 96%, 1) 0, transparent 50%);
+        background-size: 200% 200%;
+        animation: mesh-drift 15s ease-in-out infinite alternate;
+      }
+
+      @keyframes mesh-drift {
+        0% { background-position: 0% 50%; }
+        100% { background-position: 100% 50%; }
+      }
+
+      /* 3. Particles & Shapes */
+      .particle {
+        position: absolute;
+        border-radius: 50%;
+        background: white;
+        opacity: 0;
+        animation: float-up linear infinite;
+      }
+      
+      /* Light Mode: 3D Data Cubes */
+      .data-cube {
+        position: absolute;
+        background: rgba(255, 255, 255, 0.4);
+        border: 1px solid rgba(0, 86, 255, 0.2);
+        box-shadow: 0 4px 12px rgba(0, 86, 255, 0.05);
+        backdrop-filter: blur(4px);
+        border-radius: 4px; /* Sharp corners for cube look */
+        animation: cube-tumble linear infinite;
+        opacity: 0;
+      }
+
+      @keyframes float-up {
+        0% { transform: translateY(100vh) scale(0); opacity: 0; }
+        20% { opacity: 0.5; }
+        80% { opacity: 0.5; }
+        100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+      }
+
+      @keyframes cube-tumble {
+        0% { 
+          transform: translateY(110vh) rotateX(0deg) rotateY(0deg) scale(0.8); 
+          opacity: 0; 
+        }
+        10% { opacity: 1; }
+        90% { opacity: 1; }
+        100% { 
+          transform: translateY(-20vh) rotateX(360deg) rotateY(180deg) scale(1.2); 
+          opacity: 0; 
+        }
+      }
+
+      /* Logo Pulse */
+      @keyframes core-pulse {
+        0%, 100% { opacity: 0.8; transform: scale(1); box-shadow: 0 0 10px rgba(59, 130, 246, 0.5); }
+        50% { opacity: 1; transform: scale(1.1); box-shadow: 0 0 20px rgba(59, 130, 246, 0.8); }
+      }
+      .logo-core {
+        animation: core-pulse 3s infinite ease-in-out;
+      }
+      
+      /* Fade In Animation */
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .animate-fade-in {
+        animation: fadeIn 0.4s ease-out forwards;
+      }
+
+    </style>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body class="overflow-hidden">
+    <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>
